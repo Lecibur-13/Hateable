@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Project Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-code"></i> MCP Project Generator</h1>
+                <p>Genera proyectos completos con IA desde un simple prompt</p>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="generator-section">
+                <div class="form-container">
+                    <h2><i class="fas fa-magic"></i> Crear Nuevo Proyecto</h2>
+                    
+                    <form id="projectForm" class="project-form">
+                        <div class="form-group">
+                            <label for="prompt">Describe tu proyecto:</label>
+                            <textarea 
+                                id="prompt" 
+                                name="prompt" 
+                                placeholder="Ej: Una aplicación de chat en tiempo real con React y Socket.io"
+                                rows="4"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="projectType">Tipo de Proyecto:</label>
+                                <select id="projectType" name="projectType">
+                                    <option value="react">React + Vite</option>
+                                    <option value="node">Node.js + Express</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectName">Nombre del Proyecto:</label>
+                                <input 
+                                    type="text" 
+                                    id="projectName" 
+                                    name="projectName" 
+                                    placeholder="mi-proyecto-genial"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeGit" name="includeGit" checked>
+                                <span class="checkmark"></span>
+                                Inicializar repositorio Git
+                            </label>
+                            
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="installDeps" name="installDeps" checked>
+                                <span class="checkmark"></span>
+                                Instalar dependencias automáticamente
+                            </label>
+                        </div>
+
+                        <button type="submit" class="generate-btn" id="generateBtn">
+                            <i class="fas fa-rocket"></i>
+                            <span>Generar Proyecto</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="status-container" id="statusContainer" style="display: none;">
+                    <div class="status-header">
+                        <h3><i class="fas fa-cogs"></i> Estado de Generación</h3>
+                    </div>
+                    <div class="status-content">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="status-text" id="statusText">Iniciando...</div>
+                        <div class="status-details" id="statusDetails"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-header">
+                    <h2><i class="fas fa-check-circle"></i> Proyecto Generado</h2>
+                    <button class="btn-secondary" id="newProjectBtn">
+                        <i class="fas fa-plus"></i> Nuevo Proyecto
+                    </button>
+                </div>
+
+                <div class="project-info" id="projectInfo">
+                    <!-- Información del proyecto generado -->
+                </div>
+
+                <div class="project-actions">
+                    <button class="btn-primary" id="openProjectBtn">
+                        <i class="fas fa-folder-open"></i> Abrir Carpeta
+                    </button>
+                    <button class="btn-primary" id="startDevBtn">
+                        <i class="fas fa-play"></i> Iniciar Desarrollo
+                    </button>
+                    <button class="btn-secondary" id="viewFilesBtn">
+                        <i class="fas fa-file-code"></i> Ver Archivos
+                    </button>
+                </div>
+
+                <div class="file-explorer" id="fileExplorer" style="display: none;">
+                    <div class="explorer-header">
+                        <h3><i class="fas fa-folder-tree"></i> Estructura del Proyecto</h3>
+                        <button class="btn-close" id="closeExplorerBtn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="explorer-content" id="explorerContent">
+                        <!-- Contenido del explorador de archivos -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="projects-history" id="projectsHistory">
+                <h2><i class="fas fa-history"></i> Proyectos Recientes</h2>
+                <div class="history-list" id="historyList">
+                    <div class="empty-state">
+                        <i class="fas fa-folder-plus"></i>
+                        <p>No hay proyectos generados aún</p>
+                        <p class="empty-subtitle">Crea tu primer proyecto usando el formulario de arriba</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2024 MCP Project Generator - Powered by AI</p>
+                <div class="footer-links">
+                    <a href="#" id="aboutBtn"><i class="fas fa-info-circle"></i> Acerca de</a>
+                    <a href="#" id="helpBtn"><i class="fas fa-question-circle"></i> Ayuda</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal de Ayuda -->
+    <div class="modal" id="helpModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-question-circle"></i> Ayuda</h3>
+                <button class="modal-close" id="closeHelpModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h4>¿Cómo usar el generador?</h4>
+                <ol>
+                    <li>Describe tu proyecto en el campo de texto</li>
+                    <li>Selecciona el tipo de proyecto (React o Node.js)</li>
+                    <li>Opcionalmente, personaliza el nombre del proyecto</li>
+                    <li>Haz clic en "Generar Proyecto"</li>
+                    <li>Espera a que se complete la generación</li>
+                    <li>¡Tu proyecto estará listo para usar!</li>
+                </ol>
+                
+                <h4>Ejemplos de prompts:</h4>
+                <ul>
+                    <li>"Una aplicación de tareas con React y localStorage"</li>
+                    <li>"API REST para gestión de usuarios con autenticación"</li>
+                    <li>"Dashboard administrativo con gráficos y tablas"</li>
+                    <li>"Aplicación de chat en tiempo real"</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
